@@ -1,0 +1,2 @@
+[console_scripts]
+kicad-autowire = kicad_autowire_core.autowire:main

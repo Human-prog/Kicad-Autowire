@@ -1,0 +1,11 @@
+@"
+defaults:
+  stub_mm: 2.54
+  add_notes: false
+
+connections:
+  - net: TEST_NET
+    pins:
+      - {ref: J1, pin: "1"}
+      - {ref: U3, pin: "A0"}
+"@ | Out-File -Encoding utf8 .\test_wiring.yaml

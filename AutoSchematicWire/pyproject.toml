@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kicad-autowire"
+version = "0.1.0"
+description = "Deterministic KiCad schematic net-label autowirer from YAML/JSON wiring specs"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "PyYAML>=6.0"
+]
+
+[project.scripts]
+kicad-autowire = "kicad_autowire_core.autowire:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "kicad_autowire_core*",
+    "kicad_autowire_plugin*"
+]
+exclude = [
+    "tests*",
+    "Examples*",
+    "examples*"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
