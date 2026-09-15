@@ -1,11 +1,17 @@
 {
-  "$schema": "https://go.kicad.org/pcm/schemas/v1",
+  "$schema": "https://go.kicad.org/pcm/schemas/v2",
   "name": "KiCad AutoWire",
   "description": "Deterministic KiCad schematic wiring automation from explicit YAML or JSON specifications.",
   "description_full": "KiCad AutoWire applies explicit wiring instructions to KiCad schematic files. It resolves pins by number or name, creates deterministic wire stubs and net labels, supports dry-run validation, and can generate an operation report. It does not design circuits or infer intended connections.",
-  "identifier": "com.github.human-prog.kicad-autowire",
+  "identifier": "com-github-human-prog-kicad-autowire",
   "type": "plugin",
   "author": {
+    "name": "Arega Dawit",
+    "contact": {
+      "web": "https://github.com/Human-prog/Kicad-Autowire"
+    }
+  },
+  "maintainer": {
     "name": "Arega Dawit",
     "contact": {
       "web": "https://github.com/Human-prog/Kicad-Autowire"
@@ -16,17 +22,12 @@
     "homepage": "https://github.com/Human-prog/Kicad-Autowire",
     "source": "https://github.com/Human-prog/Kicad-Autowire"
   },
-  "tags": [
-    "kicad",
-    "schematic",
-    "automation",
-    "autowire"
-  ],
   "versions": [
     {
       "version": "0.1.0",
       "status": "development",
-      "kicad_version": "9.0.0"
+      "kicad_version": "9.0",
+      "runtime": "swig"
     }
   ]
 }
