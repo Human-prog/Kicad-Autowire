@@ -13,7 +13,11 @@ try:
 except ImportError:  # pragma: no cover
     pcbnew = None  # type: ignore[assignment]
 
-from .kicad_autowire_core.autowire import autowire_file
+try:
+    from .kicad_autowire_core.autowire import autowire_file
+except ImportError:  # source-tree development layout
+    from kicad_autowire_core.autowire import autowire_file
+
 from .dialog import AutowireDialog
 
 
