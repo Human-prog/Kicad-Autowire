@@ -1,0 +1,49 @@
+name: Build KiCad Package
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build PCM package
+        working-directory: AutoSchematicWire
+        run: |
+          python tools/build_pcm_package.py "../kicad-autowire-${GITHUB_REF_NAME#v}.zip"
+
+      - name: Verify archive contents
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          package = next(Path('.').glob('kicad-autowire-*.zip'))
+          with ZipFile(package) as zf:
+              names = zf.namelist()
+              assert 'metadata.json' in names
+              assert all('__pycache__' not in n for n in names)
+              assert all(not n.endswith(('.pyc', '.pyo')) for n in names)
+          print(f'Validated {package} ({package.stat().st_size} bytes)')
+          PY
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kicad-autowire-package
+          path: kicad-autowire-*.zip
+          if-no-files-found: error
