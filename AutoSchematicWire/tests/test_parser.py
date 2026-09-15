@@ -80,6 +80,18 @@ def test_parser_rejects_excessive_nesting() -> None:
         parse_sexpr("(" * 257 + "x" + ")" * 257)
 
 
+def test_quoted_unicode_and_escapes_round_trip() -> None:
+    source = '(text "Café 日本 \\"quoted\\" \\\\path")'
+    root = parse_sexpr(source)
+    assert isinstance(root, list)
+    assert root[1].value == 'Café 日本 "quoted" \\path'
+
+
+def test_unknown_escape_is_preserved() -> None:
+    root = parse_sexpr('(text "value\\nnext")')
+    assert root[1].value == r"value\nnext"
+
+
 def test_duplicate_reference_is_rejected(schematic_path: Path) -> None:
     source = schematic_path.read_text(encoding="utf-8")
     source = source.replace('(at 40 10 0)', '(at 10 20 0)').replace('"U1"', '"J1"')
