@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+build/
+dist/
+*.kicad_prl
+fp-info-cache
+*-backups/
+*.autowire_report.md
+
+# Local/editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
