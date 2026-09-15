@@ -13,8 +13,8 @@ try:
 except ImportError:  # pragma: no cover
     pcbnew = None  # type: ignore[assignment]
 
-from kicad_autowire_core.autowire import autowire_file
-from kicad_autowire_plugin.dialog import AutowireDialog
+from .kicad_autowire_core.autowire import autowire_file
+from .dialog import AutowireDialog
 
 
 def guess_current_schematic() -> Optional[Path]:
@@ -96,7 +96,6 @@ class KiCadAutowirePlugin(BaseActionPlugin):
 
         parent = wx.GetActiveWindow()
         default_schematic = guess_current_schematic()
-
         dialog = AutowireDialog(parent, default_schematic=default_schematic)
 
         try:
