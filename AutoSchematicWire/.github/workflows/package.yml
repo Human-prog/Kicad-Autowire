@@ -21,10 +21,20 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Build PCM package
+      - name: Read package version
+        id: version
         working-directory: AutoSchematicWire
         run: |
-          python tools/build_pcm_package.py "../kicad-autowire-${GITHUB_REF_NAME#v}.zip"
+          VERSION=$(python -c "import json; print(json.load(open('metadata.json', encoding='utf-8'))['versions'][0]['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building KiCad AutoWire $VERSION"
+
+      - name: Build PCM package
+        working-directory: AutoSchematicWire
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python tools/build_pcm_package.py "../kicad-autowire-${VERSION}.zip"
 
       - name: Verify archive contents
         run: |
@@ -41,9 +51,16 @@ jobs:
           print(f'Validated {package} ({package.stat().st_size} bytes)')
           PY
 
+      - name: Generate release checksums
+        run: |
+          sha256sum kicad-autowire-*.zip | tee kicad-autowire-sha256.txt
+          stat -c '%n %s bytes' kicad-autowire-*.zip
+
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
           name: kicad-autowire-package
-          path: kicad-autowire-*.zip
+          path: |
+            kicad-autowire-*.zip
+            kicad-autowire-sha256.txt
           if-no-files-found: error
