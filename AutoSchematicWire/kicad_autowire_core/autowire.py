@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
+import tempfile
 from pathlib import Path
 from typing import List
 
@@ -24,6 +26,7 @@ SIDE_TO_ANGLE = {
     "left": 180.0,
     "up": 270.0,
 }
+MAX_SCHEMATIC_BYTES = 100 * 1024 * 1024
 
 
 def angle_to_vec(degrees: float) -> tuple[float, float]:
@@ -113,6 +116,39 @@ def apply_autowire_to_root(
     return added
 
 
+def _validate_schematic_path(path: Path) -> None:
+    if path.suffix.lower() != ".kicad_sch":
+        raise ValueError(f"Expected a .kicad_sch file: {path}")
+    if not path.is_file():
+        raise FileNotFoundError(f"Input schematic not found: {path}")
+    if path.stat().st_size > MAX_SCHEMATIC_BYTES:
+        raise ValueError("Input schematic exceeds the 100 MiB safety limit")
+
+
+def _atomic_save_schematic(path: Path, root: List[SExpr]) -> None:
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=path.parent,
+        text=True,
+    )
+
+    try:
+        os.close(fd)
+        temp_path = Path(temp_name)
+        save_schematic(temp_path, root)
+        os.replace(temp_path, path)
+    except Exception:
+        try:
+            Path(temp_name).unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
 def autowire_file(
     input_schematic: Path,
     wiring_spec: Path,
@@ -120,13 +156,24 @@ def autowire_file(
     report_path: Path | None = None,
     dry_run: bool = False,
 ) -> List[AddedConnection]:
+    input_schematic = Path(input_schematic).expanduser()
+    wiring_spec = Path(wiring_spec).expanduser()
+    output_schematic = Path(output_schematic).expanduser()
+
+    _validate_schematic_path(input_schematic)
     options, connections = load_spec(wiring_spec)
     root = load_schematic(input_schematic)
+
+    if output_schematic.resolve() == input_schematic.resolve() and not dry_run:
+        raise ValueError(
+            "Output schematic must differ from the input schematic; use the plugin's "
+            "explicit replacement mode when intentionally replacing the source."
+        )
 
     added = apply_autowire_to_root(root, options, connections, dry_run=dry_run)
 
     if not dry_run:
-        save_schematic(output_schematic, root)
+        _atomic_save_schematic(output_schematic, root)
 
     if report_path:
         write_report(report_path, input_schematic, output_schematic, wiring_spec, added, dry_run)
