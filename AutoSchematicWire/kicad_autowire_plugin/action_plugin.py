@@ -18,6 +18,9 @@ from kicad_autowire_plugin.dialog import AutowireDialog
 
 
 def guess_current_schematic() -> Optional[Path]:
+    if pcbnew is None:
+        return None
+
     try:
         board = pcbnew.GetBoard()
         board_file = board.GetFileName()
@@ -62,11 +65,23 @@ def ask_yes_no(message: str) -> bool:
 
 
 def make_backup_path(path: Path) -> Path:
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    return path.with_name(f"{path.stem}.autowire_backup_{timestamp}{path.suffix}")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    candidate = path.with_name(f"{path.stem}.autowire_backup_{timestamp}{path.suffix}")
+
+    counter = 1
+    while candidate.exists():
+        candidate = path.with_name(
+            f"{path.stem}.autowire_backup_{timestamp}_{counter}{path.suffix}"
+        )
+        counter += 1
+
+    return candidate
 
 
-class KiCadAutowirePlugin(pcbnew.ActionPlugin):
+BaseActionPlugin = pcbnew.ActionPlugin if pcbnew is not None else object
+
+
+class KiCadAutowirePlugin(BaseActionPlugin):
     def defaults(self):
         self.name = "KiCad Autowire"
         self.category = "Schematic Utilities"
@@ -75,6 +90,10 @@ class KiCadAutowirePlugin(pcbnew.ActionPlugin):
         self.icon_file_name = ""
 
     def Run(self):
+        if pcbnew is None:
+            show_error("KiCad's pcbnew module is unavailable. Run this plugin from KiCad.")
+            return
+
         parent = wx.GetActiveWindow()
         default_schematic = guess_current_schematic()
 
@@ -93,12 +112,20 @@ class KiCadAutowirePlugin(pcbnew.ActionPlugin):
             dry_run: bool = values["dry_run"]
             replace_input: bool = values["replace_input"]
 
-            if not schematic_path.exists():
+            if not schematic_path.is_file():
                 show_error(f"Input schematic not found:\n\n{schematic_path}")
                 return
 
-            if not wiring_path.exists():
+            if not wiring_path.is_file():
                 show_error(f"Wiring spec not found:\n\n{wiring_path}")
+                return
+
+            if output_path.suffix.lower() != ".kicad_sch":
+                show_error("The output file must use the .kicad_sch extension.")
+                return
+
+            if report_path.suffix.lower() != ".md":
+                show_error("The report file must use the .md extension.")
                 return
 
             if not dry_run and output_path.exists():
@@ -106,9 +133,13 @@ class KiCadAutowirePlugin(pcbnew.ActionPlugin):
                     return
 
             if replace_input and not dry_run:
+                if output_path.resolve() == schematic_path.resolve():
+                    show_error("Replacement mode requires a separate output schematic.")
+                    return
+
                 if not ask_yes_no(
                     "You selected replacement mode.\n\n"
-                    "The plugin will generate the output schematic, create a timestamped backup of the input schematic, "
+                    "The plugin will generate the output schematic, create a unique backup of the input schematic, "
                     "then copy the generated output over the input schematic.\n\n"
                     "Continue?"
                 ):
@@ -139,7 +170,6 @@ class KiCadAutowirePlugin(pcbnew.ActionPlugin):
                 message += f"\n\nInput schematic was replaced:\n{schematic_path}"
 
             message += "\n\nOpen or reload the schematic in KiCad, then run ERC."
-
             show_info(message)
 
         except Exception as exc:
@@ -150,4 +180,5 @@ class KiCadAutowirePlugin(pcbnew.ActionPlugin):
             dialog.Destroy()
 
 
-KiCadAutowirePlugin().register()
+if pcbnew is not None:
+    KiCadAutowirePlugin().register()
