@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "kicad-autowire"
 version = "0.1.0"
 description = "Deterministic KiCad schematic net-label autowirer from YAML/JSON wiring specs"
-readme = "README.md"
+readme = {text = "KiCad AutoWire applies explicit wiring instructions to KiCad schematic files. It does not infer circuit intent.", content-type = "text/markdown"}
 requires-python = ">=3.10"
 dependencies = [
     "PyYAML>=6.0"
