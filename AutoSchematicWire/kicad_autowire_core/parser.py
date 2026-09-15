@@ -32,8 +32,29 @@ def is_list_named(node: SExpr, name: str) -> bool:
 _TOKEN_RE = re.compile(r'''\s*(?:(?P<lpar>\()|(?P<rpar>\))|(?P<string>"(?:\\.|[^"\\])*")|(?P<atom>[^\s()]+))''', re.VERBOSE)
 
 def _unescape_string(s: str) -> str:
+    if len(s) < 2 or s[0] != '"' or s[-1] != '"':
+        raise ValueError("Malformed quoted string")
     body = s[1:-1]
-    return bytes(body, "utf-8").decode("unicode_escape")
+    out: list[str] = []
+    i = 0
+    while i < len(body):
+        ch = body[i]
+        if ch != "\\":
+            out.append(ch)
+            i += 1
+            continue
+        i += 1
+        if i >= len(body):
+            raise ValueError("Malformed trailing escape in quoted string")
+        escaped = body[i]
+        if escaped in ('\\', '"'):
+            out.append(escaped)
+        else:
+            # KiCad strings are normally escaped for quotes/backslashes. Preserve
+            # unknown escapes literally rather than corrupting Unicode text.
+            out.append("\\" + escaped)
+        i += 1
+    return "".join(out)
 
 def _escape_string(s: str) -> str:
     return s.replace("\\", "\\\\").replace('"', '\\"')
