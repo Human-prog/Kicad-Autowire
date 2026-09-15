@@ -1,6 +1,6 @@
-from .action_plugin import KiCadAutowirePlugin
+"""KiCad AutoWire Action Plugin package."""
 
-KiCadAutowirePlugin().register()
+from .action_plugin import KiCadAutowirePlugin
 
 __all__ = ["KiCadAutowirePlugin"]
 __version__ = "0.1.0"
