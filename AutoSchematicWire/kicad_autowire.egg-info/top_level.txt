@@ -1,2 +1,0 @@
-kicad_autowire_core
-kicad_autowire_plugin
