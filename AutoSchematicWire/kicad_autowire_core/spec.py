@@ -2,14 +2,12 @@ from __future__ import annotations
 
 import json
 import math
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, List, Optional
 
 
 VALID_SIDES = {"right", "left", "up", "down"}
-NET_RE = re.compile(r"^[A-Za-z_+\-][A-Za-z0-9_+\-./]*$")
 MAX_SPEC_BYTES = 5 * 1024 * 1024
 MAX_CONNECTIONS = 10_000
 MAX_PINS_PER_CONNECTION = 1_000
@@ -48,7 +46,7 @@ def _text(value: Any, field: str) -> str:
     if len(value) > MAX_TEXT_LENGTH:
         raise ValueError(f"{field} exceeds the {MAX_TEXT_LENGTH}-character limit")
 
-    if any(ord(ch) < 32 and ch not in "\t" for ch in value):
+    if any(ord(ch) < 32 and ch not in "\t" for ch in value) or any(ord(ch) == 127 for ch in value):
         raise ValueError(f"{field} contains control characters")
 
     return value
@@ -130,8 +128,10 @@ def load_spec(path: Path) -> tuple[AutowireOptions, List[ConnectionSpec]]:
 
         net = _text(conn.get("net"), f"connections[{i}].net")
 
-        if not NET_RE.fullmatch(net):
-            raise ValueError(f"connections[{i}] has invalid/suspicious net name: {net!r}")
+        # Net labels are written as quoted S-expressions by the parser. Do not
+        # impose an ASCII-only naming grammar: legitimate KiCad names can contain
+        # punctuation such as parentheses, tildes, colons, or Unicode. Control
+        # characters are still rejected by _text.
 
         pins_raw = conn.get("pins")
 
