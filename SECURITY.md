@@ -1,33 +1,31 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are currently being supported with security updates.
+The current development release is the supported version while the project is in early development.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+Please report suspected security vulnerabilities privately rather than posting exploit details in a public issue.
 
-If you discover a security vulnerability within this project, please report it via private channels. **Do not disclose security vulnerabilities publicly through standard GitHub issues, discussions, or pull requests.**
+Include:
 
-* **Private Advisory:** Alternatively, you can submit a private report via [GitHub Repository Security Advisories](https://github.com).
+- affected version or commit
+- operating system and KiCad version
+- a short description of the issue
+- safe reproduction steps that do not expose private data
+- the expected and observed behavior
 
-### What to Include in Your Report
-Please provide as much information as possible to help us reproduce and fix the issue quickly:
-* Type of issue (e.g., SQL injection, buffer overflow, cross-site scripting).
-* Full paths of the source file(s) related to the manifestation of the issue.
-* The location of the affected source code (tag, branch, commit, or URL).
-* Any special configuration required to reproduce the issue.
-* Step-by-step instructions to reproduce the issue.
-* Proof-of-concept or exploit code.
-* Impact of the issue, including how an attacker might exploit it.
+Do not include passwords, access tokens, private project files, or other sensitive information.
 
-### Disclosure Policy / Timeline
-* We follow a coordinated disclosure approach. 
-* Once you report an issue, we will acknowledge receipt within `[X]` business days.
-* We aim to deploy a fix or patch within `[90 days]` of initial confirmation, cooperating with you on a mutual public disclosure date.
+## Security model
+
+KiCad AutoWire processes local schematic and wiring-specification files. It does not need network access to perform its core function. Wiring specifications are parsed without executing user-provided code, and YAML parsing uses `safe_load`.
+
+The application validates specification sizes and values, limits generated input dimensions, avoids writing directly over the source schematic in normal CLI operation, and uses an atomic output-file replacement strategy.
+
+Generated schematics should still be opened and checked with KiCad ERC before being considered final designs.
+
+## Package hygiene
+
+Release packages must not contain Python bytecode, caches, `.egg-info` directories, temporary KiCad state, backups, or unrelated development files. The package builder performs these checks automatically.
