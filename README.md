@@ -1,5 +1,9 @@
 # KiCad AutoWire
 
+![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![Status](https://img.shields.io/badge/status-early%20release-orange.svg)
+
 Deterministic KiCad schematic automation that applies explicit wiring instructions from YAML or JSON specifications.
 
 > **Important:** AutoWire does not design circuits or infer intended connections. It only applies the connections you explicitly specify.
@@ -67,6 +71,12 @@ The exact accepted schema is defined by the parser/specification modules and the
 AutoWire writes a new schematic by default. The GUI's replacement mode is explicitly opt-in. Always keep the original schematic under version control or another backup system before automated modification.
 
 The generated schematic should be opened in KiCad and checked with ERC before being treated as a finished design.
+
+## Security
+
+AutoWire processes local files only and never needs network access for its core function. Wiring specifications are parsed with `safe_load` (no code execution), input sizes are bounded, and output is written atomically to a separate file — the source schematic is never overwritten by default. See [SECURITY.md](SECURITY.md) for the vulnerability reporting policy.
+
+The repository has been scanned with [gitleaks](https://github.com/gitleaks/gitleaks) and returned no secrets. Before any public release, re-run `gitleaks detect` on the working tree and keep `.gitleaksignore` up to date.
 
 ## Development
 
